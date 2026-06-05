@@ -48,3 +48,11 @@ claudeclaw.log
 
 # Local backup archives from scripts/backup.sh
 backups/
+
+# Confidential governance/knowledge layer -- LEAK GUARD (D1.5 §6/1, 2026-06-05)
+# This origin is PUBLIC GitHub. knowledge/ and constitution/ contain confidential
+# business data (internal IPs, socids, supplier pricing, customer/network topology).
+# They MUST NOT be pushed here. Version-controlled separately in a PRIVATE Gitea repo.
+# See constitution/D1_5_GOVERNANCE_PROTECTION_PLAN.md
+knowledge/
+constitution/

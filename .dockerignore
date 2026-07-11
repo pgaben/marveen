@@ -1,0 +1,46 @@
+# --- Build & dependency artifacts (rebuilt inside the image) ---
+node_modules/
+dist/
+
+# --- Secrets & per-install state (must come from mounted volumes, never baked in) ---
+.env
+.env.*
+!.env.example
+!.env.docker.example
+store/
+workspace/
+agents/
+reports/
+backups/
+.claude/
+.config/
+.gmail-mcp/
+
+# --- Databases / logs / pids ---
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.pid
+
+# --- Generated personal config ---
+CLAUDE.md
+SOUL.md
+scheduled-tasks.json
+mcp-servers/
+.mcp.json
+mcp-catalog.local.json
+
+# --- VCS / editor / test noise ---
+.git/
+.gitignore
+test-results/
+.playwright-mcp/
+.DS_Store
+
+# --- Docs & installers not needed at runtime ---
+banner.png
+REBUILD_PROMPT*.md
+install-*.sh
+install-windows.ps1
+update.sh

@@ -1,0 +1,66 @@
+# Marveen — docker-compose Synology-hoz (DS1522+ / x86_64)
+# ==========================================================
+# Használat (SSH-n a NAS-on, a projekt mappájában):
+#   1) cp .env.docker.example .env   &&  nano .env   (töltsd ki + WEB_HOST=0.0.0.0)
+#   2) docker compose build
+#   3) docker compose up -d
+#   4) Első hitelesítés (ha OAuth-ot használsz, nem API kulcsot):
+#        docker exec -it marveen claude       → jelentkezz be, majd Ctrl-D
+#   5) Dashboard:  http://<NAS-IP>:3420
+#
+# Az adat a ./data/ alá kerül (a NAS megosztott mappájában marad, konténer
+# újraépítés után is). A Container Manager GUI-ból is importálható ez a yml.
+
+services:
+  marveen:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: marveen:latest
+    container_name: marveen
+    restart: unless-stopped
+
+    # env_file → a változók a process.env-be is bekerülnek (ezt olvassa a
+    # Claude SDK: ANTHROPIC_API_KEY, és a MARVEEN_ENV). Az app SAJÁT configja
+    # viszont a lentebb mount-olt /app/.env FÁJLBÓL jön (readEnvFile).
+    env_file:
+      - .env
+
+    environment:
+      # A dashboard a konténeren belül minden interfészen figyeljen.
+      - WEB_HOST=0.0.0.0
+      - MARVEEN_ENV=linux-server
+      - TZ=Europe/Budapest
+      # Ha vektoros memóriakeresést akarsz, kapcsold be az ollama service-t
+      # lentebb, és vedd ki a kommentet:
+      # - OLLAMA_URL=http://ollama:11434
+
+    ports:
+      - "3420:3420"          # Mission Control dashboard
+
+    volumes:
+      # --- App config (a readEnvFile ezt olvassa) ---
+      - ./.env:/app/.env:ro
+
+      # --- Perzisztens állapot (NEM veszhet el) ---
+      - ./data/store:/app/store                 # SQLite DB (memória, ledger)
+      - ./data/home:/root                        # ~/.claude, ~/.config, ~/.gmail-mcp
+                                                 #   → Claude OAuth + Gmail/Calendar tokenek
+      - ./data/agents:/app/agents                # agent munkakönyvtárak
+      - ./data/workspace:/app/workspace          # elemzési munkaterület
+      - ./data/reports:/app/reports              # generált riportok
+
+      # --- (opcionális) a NAS megosztott mappája, ahol az emailek/dokumentumok
+      #     vannak, hogy az agent hozzáférjen. Igazítsd a saját utadhoz: ---
+      # - /volume1/alllock/laptop-gabez/document-hub:/data/document-hub:ro
+
+  # --- (opcionális) Ollama a vektoros memóriakereséshez (nomic-embed-text) ---
+  # Kapcsold be: vedd ki a kommentet, állítsd OLLAMA_URL=http://ollama:11434,
+  # majd `docker compose up -d ollama` és `docker exec -it ollama ollama pull nomic-embed-text`.
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: ollama
+  #   restart: unless-stopped
+  #   volumes:
+  #     - ./data/ollama:/root/.ollama
+  #   # A GPU-t a Synology jellemzően nem támogatja; CPU-n fut (nomic-embed kicsi).

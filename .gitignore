@@ -21,6 +21,10 @@ reports/
 *.log
 *.pid
 
+# Python cache (scripts/hooks)
+__pycache__/
+*.pyc
+
 # Test artifacts
 test-results/
 .playwright-mcp/
